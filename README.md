@@ -78,3 +78,8 @@ ModMenuService.CreateEntry(this)
 # Screenshots
 <img width="1919" height="1079" alt="ModMenu" src="https://github.com/user-attachments/assets/73a0519e-0565-4cab-bf76-d2a7a2437d04" />
 <img width="1919" height="1079" alt="ConfigPanel" src="https://github.com/user-attachments/assets/746f091a-72cf-47c0-9d64-f4649787c2fb" />
+
+<hr>
+<div align="center">
+    <sub>This is an unofficial Mod permitted under the Plants vs. Zombies Mod Policy. Plant vs. Zombies game materials, copyrights, and trademarks are the property of Electronic Arts Inc. Electronic Arts and PopCap have not  endorsed and are not responsible for the operation or content of this Mod.</sub>
+</div>
