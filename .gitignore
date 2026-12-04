@@ -45,6 +45,7 @@ CodeCoverage/
 *.user
 
 # MSBuild Binary and Structured Log
+*.log
 *.binlog
 
 # MSTest test Results

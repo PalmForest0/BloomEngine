@@ -11,8 +11,9 @@ internal sealed class BloomEngineMod : MelonMod
     public const string Name = "BloomEngine";
     public const string Version = "1.0.0-dev";
     public const string Author = "PalmForest";
-    private const string Description = "Robust mod list and config manager for PvZ Replanted.";
-
+    private const string Description = "Flexible mod list and config manager for PvZ Replanted.";
+    private const string ModIconPath = "BloomEngine.Resources.ModList.BloomEngineIcon.png";
+    
     public override void OnInitializeMelon()
     {
         ClassInjector.RegisterTypeInIl2Cpp<UI.CustomPopup>();
@@ -22,7 +23,7 @@ internal sealed class BloomEngineMod : MelonMod
         ModListService.CreateEntry(this)
             .AddDisplayName(Name)
             .AddDescription(Description)
-            .AddIcon(ResourceHelper.LoadSprite<BloomEngineMod>("BloomEngine.Resources.Icon.png"))
+            .AddIcon(ResourceHelper.LoadSprite<BloomEngineMod>(ModIconPath))
             .Register();
     }
 }

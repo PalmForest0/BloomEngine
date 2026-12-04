@@ -12,12 +12,17 @@
 		<Authors>PalmForest</Authors>
 		<Company>PalmForest</Company>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
+        <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<GamePath>C:\Program Files (x86)\Steam\steamapps\common\PVZ Replanted</GamePath>
+		<GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\PVZ Replanted</GamePath>
 	</PropertyGroup>
-	
+
+    <Target Name="CopyToMods" AfterTargets="Build">
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GamePath)\Mods" />
+    </Target>
+    
 	<ItemGroup>
 		<EmbeddedResource Include="Resources\**\*" />
 		<None Remove="Resources\**\*" />
