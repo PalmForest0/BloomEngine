@@ -9,9 +9,12 @@
         <LangVersion>14</LangVersion>
         <PlatformTarget>x64</PlatformTarget>
         <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <Target Name="CopyToGame" AfterTargets="Build">
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GamePath)\Mods" />
+    </Target>
+    
     <!-- MelonLoader, Harmony, Il2CppInterop -->
     <ItemGroup>
         <Reference Include="MelonLoader">

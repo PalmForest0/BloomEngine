@@ -11,14 +11,6 @@
         <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
 	</PropertyGroup>
 
-	<PropertyGroup>
-		<GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\PVZ Replanted</GamePath>
-	</PropertyGroup>
-
-    <Target Name="CopyToMods" AfterTargets="Build">
-        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GamePath)\Mods" />
-    </Target>
-    
 	<ItemGroup>
 		<EmbeddedResource Include="Resources\**\*" />
 		<None Remove="Resources\**\*" />
