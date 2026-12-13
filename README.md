@@ -2,23 +2,24 @@
 
 <div align="center">
 
-[![GameBanana](https://img.shields.io/badge/GameBanana-Visit-orange?style=for-the-badge&logo=gamebanana&logoColor=white)](https://gamebanana.com/mods/640948)&nbsp;&nbsp;&nbsp;&nbsp;[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/UfBMKTHN5b)&nbsp;&nbsp;&nbsp;&nbsp;[![GitHub tag](https://img.shields.io/github/v/tag/PalmForest0/BloomEngine?style=for-the-badge&color=blue&logo=github)](https://github.com/PalmForest0/BloomEngine/releases)
+[![GameBanana](https://img.shields.io/badge/GameBanana-Visit-orange?style=flat&logo=gamebanana&logoColor=white)](https://gamebanana.com/mods/640948)&nbsp;&nbsp;&nbsp;&nbsp;[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat&logo=discord&logoColor=white)](https://discord.gg/UfBMKTHN5b)&nbsp;&nbsp;&nbsp;&nbsp;[![GitHub tag](https://img.shields.io/github/v/tag/PalmForest0/BloomEngine?style=flat&color=blue&logo=github)](https://github.com/PalmForest0/BloomEngine/releases)
 
 </div>
 
-# BloomEngine
-
-BloomEngine is a MelonLoader mod for **PvZ Replanted**, which adds an in-game mod list and config manager through MelonPreferences.
-It functions as a library that makes it easier for developers to add config options and provides various useful modding extensions.
-
+BloomEngine is a MelonLoader mod for **PvZ Replanted** that adds an in-game mod list and config manager.
+It provides a straightforward API that allows developers to add a custom config to their mod and build PvZ-style UI with ease.
 To add the mod to your game, install [MelonLoader](https://github.com/LavaGang/MelonLoader), download `BloomEngine.dll` from
-the [releases section](https://github.com/PalmForest0/BloomEngine/releases) and place it in your `Mods` folder.
+the [releases section](https://github.com/PalmForest0/BloomEngine/releases) and place it in your `PVZ Replanted/Mods` folder.
+
+> [!WARNING]
+> The API is currently undergoing major changes as part of the upcoming 1.0.0 release of BloomEngine.
+> The following developer section targets the latest stable release and won't apply if you're building from source.
 
 ## Developer Usage
 
 ### 1. Referencing BloomEngine
 Download both `BloomEngine.dll` and `BloomEngine.xml` from the latest release version, found in the [releases section](https://github.com/PalmForest0/BloomEngine/releases).
-Place both files somewhere in your mod project and add a reference to `BloomEngine.dll`. As long as the xml file is in the same folder, it will load automatically.
+Place both files somewhere in your mod project and add a reference to `BloomEngine.dll`. As long as the xml file is in the same folder, all API documentation should automatically appear when using a supported IDE.
 
 > [!NOTE]
 > While downloading `BloomEngine.xml` is technically optional, it is required for library documentation to be visible in your IDE.
