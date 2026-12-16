@@ -32,6 +32,11 @@ public sealed class ModConfig
     /// </summary>
     internal ConfigPanel? Panel { get; set; }
 
+    /// <summary>
+    /// Create the config panel if it doesn't exist yet, or it is missing new fields.
+    /// </summary>
+    internal bool ShouldCreatePanel => Panel is null || FieldCount != Panel.InputCount;
+
     private readonly MelonPreferences_Category melonCategory;
     private readonly List<ConfigFieldBase> configFields = [];
 

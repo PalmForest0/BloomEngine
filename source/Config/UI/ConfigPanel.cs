@@ -7,7 +7,6 @@ using Il2CppReloaded.Input;
 using Il2CppTekly.Localizations;
 using Il2CppTekly.PanelViews;
 using Il2CppTMPro;
-using MelonLoader;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -17,16 +16,24 @@ namespace BloomEngine.Config.UI;
 
 internal sealed class ConfigPanel
 {
+    /// <summary>
+    /// Gets the amount of UI inputs successfully shown in this config panel.
+    /// </summary>
+    public int InputCount { get; private set; }
+    
+    /// <summary>
+    /// Gets the GameObject which this ConfigPanel is keeping track of.
+    /// </summary>
+    public GameObject GameObject { get; }
+    
+    private readonly ModConfig config;
+    
     private const int InputsPerPage = 7;
-
     private readonly int pageCount;
     private int pageIndex;
-
-    private readonly ModConfig config;
-
-    private readonly GameObject panel;
+    
     private readonly RectTransform window;
-    private readonly List<RectTransform> pages = new();
+    private readonly List<RectTransform> pages = [];
 
     // Page controls UI is only created if there are multiple pages
     private RectTransform? pageControlsRect;
@@ -44,7 +51,7 @@ internal sealed class ConfigPanel
         this.config = config;
         pageCount = (int)Math.Ceiling((double)config.FieldCount / InputsPerPage);
 
-        this.panel = panel.gameObject;
+        GameObject = panel.gameObject;
         window = InitializePanel(panel);
 
         SetupHeader();
@@ -181,6 +188,8 @@ internal sealed class ConfigPanel
         CreateSquareButton("ResetButton", rowRect, field.ResetInput, ResetButtonSprite, ResetButtonSpriteSelected);
         if (!string.IsNullOrWhiteSpace(field.Description))
             CreateSquareButton("InputInfoButton", rowRect, () => ConfigService.ConfigPopup.ShowWithText(field.Name, field.Description), InfoButtonSprite, InfoButtonSpriteSelected);
+
+        InputCount++;
     }
 
     private void CreateLabel(ConfigFieldBase field, RectTransform parent)
@@ -306,7 +315,7 @@ internal sealed class ConfigPanel
         config.RefreshInputAll();
 
         SetPageIndex(0);
-        panel.SetActive(true);
+        GameObject.SetActive(true);
 
         if (pageCount > 1)
         {
@@ -321,7 +330,7 @@ internal sealed class ConfigPanel
     public void HidePanel()
     {
         ConfigService.ConfigPopup.Hide();
-        panel.SetActive(false);
+        GameObject.SetActive(false);
     }
 
     /// <summary>

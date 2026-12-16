@@ -29,13 +29,11 @@ public static class ConfigService
     /// A UI popup used to show config related information.
     /// </summary>
     internal static readonly CustomPopup ConfigPopup = UIHelper.CreatePopup("configPopup", "P_ConfigPopup").SetFirstButton(true, "Close");
-    
-    private static bool _panelsCreated;
 
     /// <summary>
     /// A value that indicates whether a mod config is currently open.
     /// </summary>
-    internal static bool IsConfigPanelOpen => _currentPanel is not null;
+    internal static bool IsPanelOpen => _currentPanel is not null;
     
     /// <summary>
     /// Displays the config panel for the specified mod if it is registered and no other configuration config is currently open.
@@ -45,7 +43,7 @@ public static class ConfigService
     internal static void ShowConfigPanel(ModListEntry entry)
     {
         // Return if a panel is already open
-        if (IsConfigPanelOpen)
+        if (IsPanelOpen)
             return;
         
         // Warning: no config registered
@@ -80,13 +78,22 @@ public static class ConfigService
 
     /// <summary>
     /// Clones an existing panel for every registered mod with a config and creates a new ConfigPanel for it.
-    /// Does not run if panels have already been created, or one of the provided parameters is null.
+    /// Only runs for panels that do not exist or need to be recreated, as long as the provided parameters are not null.
     /// </summary>
     internal static void CreatePanelsIfReady(MainMenuPanelView? mainMenu, PanelViewContainer? globalPanels)
     {
-        if (_panelsCreated || mainMenu.IsNull() || globalPanels.IsNull())
+        if (mainMenu.IsNull() || globalPanels.IsNull())
             return;
 
+        var panelsToCreate = ModListService.Entries
+            .Where(e => e.Config is not null && e.Config.ShouldCreatePanel)
+            .Select(e => e.Config)
+            .Cast<ModConfig>()
+            .ToList();
+        
+        if(panelsToCreate.Count == 0)
+            return;
+        
         const string templatePanelId = "quit";
         var template = mainMenu.GetComponentInParent<PanelViewContainer>().m_panels.FirstOrDefault(p => p.m_id == templatePanelId);
 
@@ -97,12 +104,14 @@ public static class ConfigService
         }
 
         // Create a config panel for each mod entry with a registered config
-        foreach (var config in ModListService.Entries.Where(e => e.Config is not null).Select(e => e.Config))
+        foreach (var config in panelsToCreate)
         {
+            // Destroy existing panel so that it can be recreated
+            if (config.Panel is not null)
+                Object.DestroyImmediate(config.Panel.GameObject);
+            
             var panelObj = Object.Instantiate(template.gameObject, globalPanels.transform);
-            config!.Panel = new ConfigPanel(panelObj.GetComponent<PanelView>(), config);
+            config.Panel = new ConfigPanel(panelObj.GetComponent<PanelView>(), config);
         }
-
-        _panelsCreated = true;
     }
 }

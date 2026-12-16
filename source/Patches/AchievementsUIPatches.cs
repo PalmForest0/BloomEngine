@@ -25,7 +25,7 @@ internal static class AchievementsUIPatches
     [HarmonyPrefix]
     private static void AchievementsUI_SetAchievementsIsActive_Prefix(AchievementsUI __instance, bool isActive)
     {
-        if (!isActive && ConfigService.IsConfigPanelOpen)
+        if (!isActive && ConfigService.IsPanelOpen)
             ConfigService.HideConfigPanel();
     }
 }
