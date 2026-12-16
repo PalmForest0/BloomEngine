@@ -21,9 +21,9 @@ internal sealed class BloomEngineMod : MelonMod
         BloomLogger.Initialize(LoggerInstance);
         
         ModListService.CreateEntry(this)
-            .AddDisplayName(Name)
-            .AddDescription(Description)
-            .AddIcon(ResourceHelper.LoadSprite<BloomEngineMod>(ModIconPath))
+            .WithDisplayName(Name)
+            .WithDescription(Description)
+            .WithIcon(ResourceHelper.LoadSprite<BloomEngineMod>(ModIconPath))
             .Register();
     }
 }

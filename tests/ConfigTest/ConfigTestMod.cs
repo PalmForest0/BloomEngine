@@ -15,9 +15,9 @@ public class ConfigTestMod : MelonMod
     {
         LoggerInstance.Warning("BloomEngine Config Test mod loaded successfully. This mod is for development purposes only!");
         
-        ModListService.CreateEntry(this)
-            .AddDisplayName("Bloom Config Test")
-            .AddDescription("Config test mod for BloomEngine. Developer use only.")
+        var entry = ModListService.CreateEntry(this)
+            .WithDisplayName("Bloom Config Test")
+            .WithDescription("Config test mod for BloomEngine. Developer use only.")
             .Register();
     }
 }

@@ -44,16 +44,11 @@ public sealed class ModListEntry(MelonMod mod)
     public ModConfig? Config { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether this mod entry has a non-empty config.
-    /// </summary>
-    public bool HasConfigFields => Config is not null && !Config.IsEmpty;
-
-    /// <summary>
     /// Adds a custom display name that will replace this entry's mod name in the mod list.
     /// </summary>
     /// <param name="displayName">The string containing the custom display name.</param>
     /// <returns>This mod entry with the custom display name.</returns>
-    public ModListEntry AddDisplayName(string displayName)
+    public ModListEntry WithDisplayName(string displayName)
     {
         DisplayName = displayName;
         return this;
@@ -65,7 +60,7 @@ public sealed class ModListEntry(MelonMod mod)
     /// </summary>
     /// <param name="description">A string containing the description of this mod.</param>
     /// <returns>This mod entry with the new description.</returns>
-    public ModListEntry AddDescription(string description)
+    public ModListEntry WithDescription(string description)
     {
         Description = description;
         return this;
@@ -79,7 +74,7 @@ public sealed class ModListEntry(MelonMod mod)
     /// you can add it to your mod as an embedded resource and load it with <see cref="ResourceHelper.LoadSprite{TMarker}(string, float)"/>.
     /// </param>
     /// <returns>This mod entry with the new icon.</returns>
-    public ModListEntry AddIcon(Sprite iconSprite)
+    public ModListEntry WithIcon(Sprite iconSprite)
     {
         Icon = iconSprite;
         return this;
@@ -108,7 +103,7 @@ public sealed class ModListEntry(MelonMod mod)
     /// <returns>This mod entry with the config fields added.</returns>
     public ModListEntry AddConfigClass(Type configType)
     {
-        List<ConfigFieldBase> fields = new();
+        List<ConfigFieldBase> fields = [];
 
         // Use reflection to find all public fields and properties containing config fields
         foreach (var field in configType.GetFields(BindingFlags.Static | BindingFlags.Public))
@@ -144,7 +139,8 @@ public sealed class ModListEntry(MelonMod mod)
     /// </summary>
     /// <param name="mod">The mod to fetch the name from, if available.</param>
     /// <returns>A string that can be used for display name of an unregistered mod.</returns>
-    internal static string GetDefaultModName(MelonMod mod) => mod.Info?.Name ?? "Unknown mod";
+    internal static string GetDefaultModName(MelonMod mod)
+        => mod.Info?.Name ?? "Unknown mod";
 
     /// <summary>
     /// Provides a string for the mod's description if it does not have a registered entry.

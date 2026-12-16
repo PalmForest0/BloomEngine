@@ -18,9 +18,16 @@ public static class ModListService
     /// </summary>
     internal const string LogPrefix = $"[{nameof(ModListService)}] ";
 
+    /// <summary>
+    /// Registry of MelonMods with corresponding mod list entries.
+    /// </summary>
     internal static Dictionary<MelonMod, ModListEntry> ModEntries { get; } = new();
-    internal static IEnumerable<ModListEntry> RegisteredEntries => ModEntries.Values;
-
+    
+    /// <summary>
+    /// Provides readonly access to all the entries currently registered in the mod list.
+    /// </summary>
+    public static IReadOnlyList<ModListEntry> Entries => ModEntries.Values.ToList();
+    
     /// <summary>
     /// Creates a new mod entry which can be customized and added to the mod list with <see cref="ModListEntry.Register"/>.
     /// </summary>
@@ -33,6 +40,16 @@ public static class ModListService
             
         BloomLogger.Warn($"Encountered duplicate CreateEntry() call for {mod.Info.Name}, returning existing {nameof(ModListEntry)} instance.", LogPrefix);
         return entry;
+    }
+
+    /// <summary>
+    /// Removes an existing mod entry from the mod list.
+    /// </summary>
+    /// <param name="entry">The mod entry that has already been registered.</param>
+    /// <returns><see langword="true"/> if the entry was found and successfully removed.</returns>
+    public static bool RemoveEntry(ModListEntry entry)
+    {
+        return ModEntries.Remove(entry.Mod);
     }
 
     /// <summary>

@@ -108,7 +108,7 @@ internal sealed class ModListUI
         label.characterSpacing = 0;
         label.font = UIHelper.FontBrianneTod;
         label.text =$"""
-        {MelonMod.RegisteredMelons.Count} Loaded,  {ModListService.RegisteredEntries.Count()} Registered
+        {MelonMod.RegisteredMelons.Count} Loaded,  {ModListService.Entries.Count} Registered
         BloomEngine  v{BloomEngineMod.Version}
         """;
 

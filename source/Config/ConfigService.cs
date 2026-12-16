@@ -35,14 +35,14 @@ public static class ConfigService
     /// <summary>
     /// A value that indicates whether a mod config is currently open.
     /// </summary>
-    public static bool IsConfigPanelOpen => _currentPanel is not null;
+    internal static bool IsConfigPanelOpen => _currentPanel is not null;
     
     /// <summary>
     /// Displays the config panel for the specified mod if it is registered and no other configuration config is currently open.
     /// If the mod does not have a registered config, a warning is logged.
     /// </summary>
     /// <param name="mod">The mod for which to display the configuration config. Must not be null.</param>
-    public static void ShowConfigPanel(ModListEntry mod)
+    internal static void ShowConfigPanel(ModListEntry mod)
     {
         // Return if a panel is already open
         if (IsConfigPanelOpen)
@@ -68,7 +68,7 @@ public static class ConfigService
     /// <summary>
     /// Hides the currently displayed configuration config, if there is one.
     /// </summary>
-    public static void HideConfigPanel()
+    internal static void HideConfigPanel()
     {
         if (_currentPanel is null)
             return;
@@ -96,7 +96,7 @@ public static class ConfigService
         }
 
         // Create a config panel for each mod entry with a registered config
-        foreach (var config in ModListService.RegisteredEntries.Where(e => e.HasConfigFields).Select(e => e.Config))
+        foreach (var config in ModListService.Entries.Where(e => e.Config is not null).Select(e => e.Config))
         {
             var panelObj = Object.Instantiate(template.gameObject, globalPanels.transform);
             config!.Panel = new ConfigPanel(panelObj.GetComponent<PanelView>(), config);
