@@ -1,7 +1,6 @@
 ﻿using System.Reflection;
 using BloomEngine.Config;
 using BloomEngine.Config.Fields;
-using BloomEngine.Internal;
 using BloomEngine.Helpers;
 using MelonLoader;
 using UnityEngine;
@@ -9,7 +8,7 @@ using UnityEngine;
 namespace BloomEngine.ModList;
 
 /// <summary>
-/// A mod entry that shows up in the mod list after <see cref="Register"/> is called.
+/// A mod entry that describes how a mod should be displayed in the mod list.
 /// </summary>
 public sealed class ModListEntry(MelonMod mod)
 {
@@ -42,7 +41,7 @@ public sealed class ModListEntry(MelonMod mod)
     /// This mod's config that will be available in-game. To add a config, use <see cref="AddConfigFields"/> or <see cref="AddConfigClass(Type)"/>.
     /// </summary>
     public ModConfig? Config { get; private set; }
-
+    
     /// <summary>
     /// Adds a custom display name that will replace this entry's mod name in the mod list.
     /// </summary>
@@ -88,10 +87,12 @@ public sealed class ModListEntry(MelonMod mod)
     /// <returns>This mod entry with the added config fields.</returns>
     public ModListEntry AddConfigFields(params ConfigFieldBase[] fields)
     {
-        if (Config is null)
-            Config = new ModConfig(Id, DisplayName, fields);
-        else Config.ConfigFields.AddRange(fields);
+        Config ??= new ModConfig(this);
+        
+        foreach (var field in fields)
+            Config.AddConfigField(field);
 
+        Config.WriteToFile(false);
         return this;
     }
 
@@ -103,34 +104,18 @@ public sealed class ModListEntry(MelonMod mod)
     /// <returns>This mod entry with the config fields added.</returns>
     public ModListEntry AddConfigClass(Type configType)
     {
-        List<ConfigFieldBase> fields = [];
+        Config ??= new ModConfig(this);
 
         // Use reflection to find all public fields and properties containing config fields
         foreach (var field in configType.GetFields(BindingFlags.Static | BindingFlags.Public))
             if (field.GetValue(null) is ConfigFieldBase configField)
-                fields.Add(configField);
+                Config.AddConfigField(configField);
 
         foreach (var property in configType.GetProperties(BindingFlags.Static | BindingFlags.Public))
             if (property.GetValue(null) is ConfigFieldBase configField)
-                fields.Add(configField);
-
-        AddConfigFields(fields.ToArray());
-        return this;
-    }
-
-    /// <summary>
-    /// Registers this <see cref="ModListEntry"/> and adds it to the mod list with the provided information.
-    /// </summary>
-    /// <returns>This registered mod entry.</returns>
-    public ModListEntry Register()
-    {
-        if (ModListService.ModEntries.ContainsKey(Mod))
-            BloomLogger.Warn($"Encountered duplicate registration for {DisplayName}, replacing existing {nameof(ModListEntry)}.", ModListService.LogPrefix);
-
-        ModListService.ModEntries[Mod] = this;
-        Config?.Save(false);
-
-        BloomLogger.Info($"Successfully added {DisplayName} to the mod list.", ModListService.LogPrefix);
+                Config.AddConfigField(configField);
+        
+        Config.WriteToFile(false);
         return this;
     }
 

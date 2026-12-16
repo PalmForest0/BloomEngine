@@ -29,16 +29,22 @@ public static class ModListService
     public static IReadOnlyList<ModListEntry> Entries => ModEntries.Values.ToList();
     
     /// <summary>
-    /// Creates a new mod entry which can be customized and added to the mod list with <see cref="ModListEntry.Register"/>.
+    /// Creates a new mod entry which can be customized to describe how the mod should be displayed in the mod list.
     /// </summary>
     /// <param name="mod">The mod this entry belongs to.</param>
     /// <returns>A new <see cref="ModListEntry"/> for the given mod, or the current one if it already exists.</returns>
     public static ModListEntry CreateEntry(MelonMod mod)
     {
-        if(!ModEntries.TryGetValue(mod, out var entry))
-            return new ModListEntry(mod);
+        if (ModEntries.TryGetValue(mod, out var entry))
+        {
+            BloomLogger.Warn($"Encountered duplicate {nameof(CreateEntry)}() call for {entry.DisplayName}, returning existing entry.", LogPrefix);
+            return entry;
+        }
             
-        BloomLogger.Warn($"Encountered duplicate CreateEntry() call for {mod.Info.Name}, returning existing {nameof(ModListEntry)} instance.", LogPrefix);
+        entry = new ModListEntry(mod);
+        ModEntries[mod] = entry;
+        
+        BloomLogger.Info($"Successfully added {entry.DisplayName} to the mod list.", ModListService.LogPrefix);
         return entry;
     }
 

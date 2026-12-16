@@ -61,19 +61,21 @@ internal sealed class ConfigPanel
             var clickBlockerTemplate = UIHelper.MainMenuPanel.transform.parent.Find("P_UsersPanel/Canvas/P_Scrim").gameObject;
             Object.Instantiate(clickBlockerTemplate, window.parent).transform.SetAsFirstSibling();
         }
-        else BloomLogger.Error($"Cannot create config panel \"{config.Id}\" due to the MainMenuPanel being null.", ConfigService.LogPrefix);
+        else BloomLogger.Error($"Cannot create config panel for {config.ModEntry.DisplayName} due to the MainMenuPanel being null.", ConfigService.LogPrefix);
 
         // Destroy all localizer components
         foreach (var localizer in panel.GetComponentsInChildren<TextLocalizer>(true))
             Object.Destroy(localizer);
 
-        Melon<BloomEngineMod>.Logger.Msg($"Successfully created {config.DisplayName} config panel with {config.FieldCount} fields across {pageCount} page{(pageCount > 1 ? "s" : "")}.");
+        BloomLogger.Info(
+            $"Successfully created config panel for {config.ModEntry.DisplayName}" +
+            $"with {config.FieldCount} fields across {pageCount} page{(pageCount > 1 ? "s" : "")}.");
     }
 
     private RectTransform InitializePanel(PanelView panelView)
     {
-        panelView.m_id = $"modConfig_{config.Id}";
-        panelView.gameObject.name = $"P_ModConfig_{config.Id}";
+        panelView.m_id = $"modConfig_{config.ModEntry.Id}";
+        panelView.gameObject.name = $"P_ModConfig_{config.ModEntry.Id}";
 
         var windowRect = panelView.transform.Find("Canvas/Layout/Center/Window").GetComponent<RectTransform>();
 
@@ -97,7 +99,7 @@ internal sealed class ConfigPanel
         UIHelper.ModifyButton(window.Find("Buttons").GetChild(0).gameObject, "P_ConfigButton_Apply", "Apply", () =>
         {
             config.ApplyInputAll();
-            config.Save(true);
+            config.WriteToFile(true);
             ConfigService.HideConfigPanel();
         });
 
@@ -108,7 +110,7 @@ internal sealed class ConfigPanel
     {
         // Change header text and sizing options
         var header = window.Find("HeaderText").GetComponent<TextMeshProUGUI>();
-        header.text = $"{config.DisplayName} Config";
+        header.text = $"{config.ModEntry.DisplayName} Config";
         header.enableAutoSizing = false;
 
         var headerLayout = header.gameObject.GetComponent<LayoutElement>();
@@ -269,7 +271,7 @@ internal sealed class ConfigPanel
 
         if(UIHelper.MainMenuPanel.IsNull())
         {
-            BloomLogger.Error($"Cannot create page controls for config panel \"{config.Id}\" due to the MainMenuPanel being null.", ConfigService.LogPrefix);
+            BloomLogger.Error($"Cannot create config panel page controls for {config.ModEntry.DisplayName} due to the MainMenuPanel being null.", ConfigService.LogPrefix);
             return;
         }
 

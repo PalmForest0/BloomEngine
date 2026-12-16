@@ -19,11 +19,10 @@ internal sealed class BloomEngineMod : MelonMod
         ClassInjector.RegisterTypeInIl2Cpp<UI.CustomPopup>();
         
         BloomLogger.Initialize(LoggerInstance);
-        
+
         ModListService.CreateEntry(this)
             .WithDisplayName(Name)
             .WithDescription(Description)
-            .WithIcon(ResourceHelper.LoadSprite<BloomEngineMod>(ModIconPath))
-            .Register();
+            .WithIcon(ResourceHelper.LoadSprite<BloomEngineMod>(ModIconPath));
     }
 }

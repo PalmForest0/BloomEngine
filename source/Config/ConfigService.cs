@@ -41,28 +41,29 @@ public static class ConfigService
     /// Displays the config panel for the specified mod if it is registered and no other configuration config is currently open.
     /// If the mod does not have a registered config, a warning is logged.
     /// </summary>
-    /// <param name="mod">The mod for which to display the configuration config. Must not be null.</param>
-    internal static void ShowConfigPanel(ModListEntry mod)
+    /// <param name="entry">The mod for which to display the configuration config. Must not be null.</param>
+    internal static void ShowConfigPanel(ModListEntry entry)
     {
         // Return if a panel is already open
         if (IsConfigPanelOpen)
             return;
-
-        // Log a warning if there is no config registered
-        if (mod.Config is null || mod.Config.IsEmpty)
+        
+        // Warning: no config registered
+        if (entry.Config is null)
         {
-            BloomLogger.Warn($"Attempted to open mod config panel for {mod.DisplayName} with no config registered.", LogPrefix);
+            BloomLogger.Warn($"Attempted to open mod config panel for {entry.DisplayName} with no config registered.", LogPrefix);
             return;
         }
 
-        if(mod.Config.Panel is null)
+        // Warning: config panel not created
+        if(entry.Config.Panel is null)
         {
-            BloomLogger.Error($"Failed to open mod config panel for {mod.DisplayName}: Config UI panel has not been created.", LogPrefix);
+            BloomLogger.Error($"Failed to open mod config panel for {entry.DisplayName}: Config UI panel has not been created.", LogPrefix);
             return;
         }
 
-        mod.Config.Panel.ShowPanel();
-        _currentPanel = mod.Config.Panel;
+        entry.Config.Panel.ShowPanel();
+        _currentPanel = entry.Config.Panel;
     }
 
     /// <summary>

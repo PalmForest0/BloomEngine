@@ -127,7 +127,7 @@ internal sealed class ModListItemUI
     /// </summary>
     private void CreateConfigButton()
     {
-        if (entry?.Config is null || entry.Config.IsEmpty)
+        if (entry?.Config is null)
             return;
 
         // Create the config icon

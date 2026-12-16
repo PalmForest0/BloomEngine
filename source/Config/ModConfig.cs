@@ -13,26 +13,14 @@ namespace BloomEngine.Config;
 public sealed class ModConfig
 {
     /// <summary>
-    /// The identifier string of this config, which is used for saving it in MelonPreferences.
-    /// This will usually match the identifier of the <see cref="ModListEntry"/> this config belongs to.
+    /// The parent <see cref="ModListEntry"/> which this config instance belongs to.
     /// </summary>
-    public string Id { get; }
+    public ModListEntry ModEntry { get; }
 
     /// <summary>
-    /// The display name of this config, which will be saved in MelonPreferences and shown in the config panel.
-    /// This will usually match the display name of the <see cref="ModListEntry"/> this config belongs to.
+    /// A list of all config fields in this config instance.
     /// </summary>
-    public string DisplayName { get; }
-
-    /// <summary>
-    /// A list of all config fields contained in this config instance.
-    /// </summary>
-    public List<ConfigFieldBase> ConfigFields { get; }
-
-    /// <summary>
-    /// The <see cref="MelonPreferences"/> category created by this config instance, to which the config fields are saved.
-    /// </summary>
-    public MelonPreferences_Category MelonCategory { get; private set; } = null!;
+    public IReadOnlyList<ConfigFieldBase> ConfigFields => configFields;
 
     /// <summary>
     /// Gets the amount of registered fields in this config instance.
@@ -40,38 +28,32 @@ public sealed class ModConfig
     public int FieldCount => ConfigFields.Count;
 
     /// <summary>
-    /// Returns true if this config has zero fields, meaning it is empty.
-    /// </summary>
-    public bool IsEmpty => FieldCount == 0;
-
-    /// <summary>
     /// The UI panel created for this config.
     /// </summary>
     internal ConfigPanel? Panel { get; set; }
 
-    /// <summary>
-    /// Creates a mod config from an array of fields (used by <see cref="ModListEntry.AddConfigFields"/>).
-    /// </summary>
-    internal ModConfig(string identifier, string displayName, ConfigFieldBase[] fields)
-    {
-        Id = identifier;
-        DisplayName = displayName;
-        ConfigFields = fields.ToList();
+    private readonly MelonPreferences_Category melonCategory;
+    private readonly List<ConfigFieldBase> configFields = [];
 
-        SetupMelonPreferences();
+    internal ModConfig(ModListEntry modEntry)
+    {
+        ModEntry = modEntry;
+        melonCategory = MelonPreferences.CreateCategory(ModEntry.Id, ModEntry.DisplayName);
     }
 
     /// <summary>
-    /// Creates the MelonPreferences category and MelonEntries for each config field.
+    /// Adds a config field to this config field if it is not present already.
     /// </summary>
-    private void SetupMelonPreferences()
+    /// <param name="field">The config field to add to this config.</param>
+    internal void AddConfigField(ConfigFieldBase field)
     {
-        MelonCategory = MelonPreferences.CreateCategory(Id, DisplayName);
-
-        foreach (var field in ConfigFields)
-            field.CreateMelonEntry(MelonCategory);
+        if(configFields.Contains(field))
+            return;
+        
+        configFields.Add(field);
+        field.CreateMelonEntry(melonCategory);
     }
-
+    
     /// <summary>
     /// Updates all stored config field values to contain the current values from their corresponding UI input objects.
     /// </summary>
@@ -95,12 +77,12 @@ public sealed class ModConfig
     /// <summary>
     /// Saves this config category to MelonPreferences with an optional message.
     /// </summary>
-    /// <param name="printMessage">Whether to log a message to the console.</param>
-    internal void Save(bool printMessage)
+    /// <param name="logMsg">Whether to log a message to the console.</param>
+    internal void WriteToFile(bool logMsg)
     {
-        MelonCategory.SaveToFile(false);
+        melonCategory.SaveToFile(false);
 
-        if (printMessage)
-            BloomLogger.Info($"Updated mod config for {DisplayName} and saved MelonPreferences.", ConfigService.LogPrefix);
+        if (logMsg)
+            BloomLogger.Info($"Updated mod config for {ModEntry.DisplayName} and saved it to MelonPreferences.", ConfigService.LogPrefix);
     }
 }
