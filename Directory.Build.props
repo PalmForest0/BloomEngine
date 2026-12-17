@@ -15,6 +15,10 @@
         <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GamePath)\Mods" />
     </Target>
     
+    <ItemGroup>
+        <Compile Include="$(MSBuildThisFileDirectory)polyfills/*.cs" LinkBase="polyfills" />
+    </ItemGroup>
+    
     <!-- MelonLoader, Harmony, Il2CppInterop -->
     <ItemGroup>
         <Reference Include="MelonLoader">

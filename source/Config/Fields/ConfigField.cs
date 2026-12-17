@@ -93,11 +93,6 @@ public abstract class ConfigField<T, TSelf> : ConfigFieldBase
     public bool SaveDefault { get; init; } = true;
     
     /// <summary>
-    /// The <see cref="MelonPreferences_Entry"/> that corresponds to this config field and contains the stored value.
-    /// </summary>
-    internal MelonPreferences_Entry<T>? MelonEntry { get; private set; }
-    
-    /// <summary>
     /// A function that processes an incoming new value and returns a transformed value.
     /// </summary>
     public Func<T, T>? Transform { get; init; }
@@ -117,36 +112,41 @@ public abstract class ConfigField<T, TSelf> : ConfigFieldBase
     /// <summary>
     /// An event that is invoked when <see cref="Value"/> is updated, passing the newly set value as an argument.
     /// </summary>
-    public event ConfigFieldEventHandler<TSelf, ValueChangedEventArgs<T>>? ValueChanged;
+    public event EventHandler<ValueChangedEventArgs<T>>? ValueChanged;
     
     /// <summary>
     /// Adds a handler to an event that is invoked when <see cref="Value"/> is updated, passing the newly set value as an argument.
     /// This property exists for adding an initial handler during construction. For late subscription, see <see cref="ValueChanged"/>.
     /// </summary>
-    public ConfigFieldEventHandler<TSelf, ValueChangedEventArgs<T>> OnValueChanged { init => ValueChanged += value; }
+    public EventHandler<ValueChangedEventArgs<T>> OnValueChanged { init => ValueChanged += value; }
     
     /// <summary>
     /// An event that is invoked when the UI input is modified by the user, passing this config field as an argument.
     /// </summary>
-    public event ConfigFieldEventHandler<TSelf, InputChangedEventArgs<T>>? InputChanged;
+    public event EventHandler<InputChangedEventArgs<T>>? InputChanged;
     
     /// <summary>
     /// Adds a handler to an event that is invoked when the UI input is modified by the user, passing this config field as an argument.
     /// This property exists for adding an initial handler during construction. For late subscription, see <see cref="InputChanged"/>.
     /// </summary>
-    public ConfigFieldEventHandler<TSelf, InputChangedEventArgs<T>> OnInputChanged { init => InputChanged += value; }
+    public EventHandler<InputChangedEventArgs<T>> OnInputChanged { init => InputChanged += value; }
     
     /// <summary>
     /// An event that is invoked when this field has been initialized through creation of its corresponding MelonEntry.
     /// </summary>
-    public event ConfigFieldEventHandler<TSelf, EventArgs>? Initialized;
+    public event EventHandler<EventArgs>? Initialized;
     
     /// <summary>
     /// Adds a handler to an event that is invoked when this field has been initialized through creation of its corresponding MelonEntry.
     /// This property exists for adding an initial handler during construction. For late subscription, see <see cref="Initialized"/>.
     /// </summary>
-    public ConfigFieldEventHandler<TSelf, EventArgs> OnInitialized { init => Initialized += value; }
+    public EventHandler<EventArgs> OnInitialized { init => Initialized += value; }
 
+    /// <summary>
+    /// The <see cref="MelonPreferences_Entry"/> that corresponds to this config field and contains the stored value.
+    /// </summary>
+    internal MelonPreferences_Entry<T>? MelonEntry { get; private set; }
+    
     /// <summary>
     /// Creates a new generically typed config field with an internal identifier, display name and a default value.
     /// </summary>

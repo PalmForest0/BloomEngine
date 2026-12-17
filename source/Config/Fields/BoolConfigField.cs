@@ -31,6 +31,4 @@ public sealed class BoolConfigField(string name, bool defaultValue)
 
     /// <inheritdoc/>
     protected override void SetInputValue(bool inputValue) => checkbox.SetIsOnWithoutNotify(inputValue);
-
-    
 }
