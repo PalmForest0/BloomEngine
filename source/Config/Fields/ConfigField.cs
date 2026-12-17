@@ -95,7 +95,7 @@ public abstract class ConfigField<T, TSelf> : ConfigFieldBase
     /// <summary>
     /// The <see cref="MelonPreferences_Entry"/> that corresponds to this config field and contains the stored value.
     /// </summary>
-    public MelonPreferences_Entry<T>? MelonEntry { get; private set; }
+    internal MelonPreferences_Entry<T>? MelonEntry { get; private set; }
     
     /// <summary>
     /// A function that processes an incoming new value and returns a transformed value.

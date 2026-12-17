@@ -84,34 +84,15 @@ public static class ConfigService
     {
         if (mainMenu.IsNull() || globalPanels.IsNull())
             return;
-
-        var panelsToCreate = ModListService.Entries
-            .Where(e => e.Config is not null && e.Config.ShouldCreatePanel)
-            .Select(e => e.Config)
-            .Cast<ModConfig>()
-            .ToList();
         
-        if(panelsToCreate.Count == 0)
-            return;
-        
-        const string templatePanelId = "quit";
-        var template = mainMenu.GetComponentInParent<PanelViewContainer>().m_panels.FirstOrDefault(p => p.m_id == templatePanelId);
-
-        if (template.IsNull())
-        {
-            BloomLogger.Error($"Failed to create config panels: Unable to find template panel with id \"{templatePanelId}\".", LogPrefix);
-            return;
-        }
-
         // Create a config panel for each mod entry with a registered config
-        foreach (var config in panelsToCreate)
+        foreach (var entry in ModListService.Entries)
         {
-            // Destroy existing panel so that it can be recreated
-            if (config.Panel is not null)
-                Object.DestroyImmediate(config.Panel.GameObject);
+            // Skip entries with no config or an already existing panel
+            if(entry.Config is null || entry.Config.Panel is not null)
+                continue;
             
-            var panelObj = Object.Instantiate(template.gameObject, globalPanels.transform);
-            config.Panel = new ConfigPanel(panelObj.GetComponent<PanelView>(), config);
+            entry.Config.CreatePanel();
         }
     }
 }

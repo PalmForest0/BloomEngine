@@ -2,6 +2,8 @@
 using BloomEngine.Config.UI;
 using BloomEngine.Internal;
 using BloomEngine.ModList;
+using BloomEngine.UI;
+using Il2CppTekly.PanelViews;
 using MelonLoader;
 
 namespace BloomEngine.Config;
@@ -30,13 +32,13 @@ public sealed class ModConfig
     /// <summary>
     /// The UI panel created for this config.
     /// </summary>
-    internal ConfigPanel? Panel { get; set; }
-
+    internal ConfigPanel? Panel { get; private set; }
+    
     /// <summary>
-    /// Create the config panel if it doesn't exist yet, or it is missing new fields.
+    /// Gets a value stating whether this config's panel is currently open.
     /// </summary>
-    internal bool ShouldCreatePanel => Panel is null || FieldCount != Panel.InputCount;
-
+    public bool IsPanelOpen { get; internal set; }
+    
     private readonly MelonPreferences_Category melonCategory;
     private readonly List<ConfigFieldBase> configFields = [];
 
@@ -47,16 +49,51 @@ public sealed class ModConfig
     }
 
     /// <summary>
-    /// Adds a config field to this config field if it is not present already.
+    /// Adds an array of config fields to this config, excluding those that are already present.
     /// </summary>
-    /// <param name="field">The config field to add to this config.</param>
-    internal void AddConfigField(ConfigFieldBase field)
+    /// <param name="fields">The config field array to add to this config.</param>
+    internal void AddFields(ConfigFieldBase[] fields)
     {
-        if(configFields.Contains(field))
-            return;
+        var added = 0;
+        foreach (var field in fields)
+        {
+            if(configFields.Contains(field))
+                continue;
+            
+            configFields.Add(field);
+            field.CreateMelonEntry(melonCategory);
+            added++;
+        }
         
-        configFields.Add(field);
-        field.CreateMelonEntry(melonCategory);
+        if(Panel is not null && added > 0)
+            CreatePanel();
+    }
+
+    /// <summary>
+    /// Creates the config panel for this config, destroying it first if one already exists.
+    /// </summary>
+    internal void CreatePanel()
+    {
+        int? pageToReopen = null;
+
+        if (IsPanelOpen)
+        {
+            pageToReopen = Panel!.PageIndex;
+            ConfigService.HideConfigPanel();
+        }
+
+        // Destroy existing panel so that it can be recreated
+        if (Panel is not null)
+            UnityEngine.Object.DestroyImmediate(Panel.GameObject);
+
+        var panelObj = UIHelper.CreatePanel($"mod_config_{ModEntry.Id}", $"P_ModConfig_{ModEntry.Id}");
+        Panel = new ConfigPanel(panelObj.GetComponent<PanelView>(), this);
+
+        if (pageToReopen is not null)
+        {
+            ConfigService.ShowConfigPanel(ModEntry);
+            Panel.SetPageIndex(pageToReopen.Value);
+        }
     }
     
     /// <summary>

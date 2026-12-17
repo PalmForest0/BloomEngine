@@ -70,6 +70,9 @@ public static class UIHelper
 
     private static GameObject? _templateContainer;
 
+    private static GameObject? _templatePopup;
+    private static GameObject? _templatePanel;
+    
     private static GameObject? _templateTextbox;
     private static GameObject? _templateButton;
     private static GameObject? _templateCheckbox;
@@ -115,15 +118,27 @@ public static class UIHelper
             Object.DontDestroyOnLoad(_templateContainer);
         }
 
+        if (_templatePopup.IsNull())
+        {
+            var popup = GlobalPanels.transform.Find("P_PopUpMessage02").gameObject;
+            _templatePopup = Object.Instantiate(popup, _templateContainer.transform);
+            _templatePopup.name = "PopupTemplate";
+        }
+
+        if (_templatePanel.IsNull())
+        {
+            var panel = MainMenuPanel!.transform.parent.Find("P_QuitPanel").gameObject;
+            _templatePanel = Object.Instantiate(panel.gameObject, _templateContainer.transform);
+            _templatePanel.name = "PanelTemplate";
+        }
+        
         if(_templateButton.IsNull())
         {
             var quitButton = MainMenuPanel!.transform.parent.Find("P_QuitPanel/Canvas/Layout/Center/Window/Buttons/P_BacicButton_Quit").gameObject;
             
             _templateButton = Object.Instantiate(quitButton, _templateContainer.transform);
             _templateButton.name = "ButtonTemplate";
-            Object.Destroy(_templateButton.GetComponent<ExitGame>());
-
-            BloomLogger.Info("Created UI button template.", LogPrefix);
+            Object.DestroyImmediate(_templateButton.GetComponent<ExitGame>());
         }
         
         if(_templateTextbox.IsNull())
@@ -132,35 +147,28 @@ public static class UIHelper
             
             _templateTextbox = Object.Instantiate(nameInput, _templateContainer.transform);
             _templateTextbox.name = "TextboxTemplate";
-
-            BloomLogger.Info("Created UI textbox template.", LogPrefix);
         }
 
         if(_templateCheckbox.IsNull())
         {
             _templateCheckbox = Object.Instantiate(optionsTransform.Find("Vibration/VibrationP_CheckBox (1)").gameObject, _templateContainer.transform);
             _templateCheckbox.name = "CheckboxTemplate";
-
-            BloomLogger.Info("Created UI checkbox template.", LogPrefix);
         }
 
         if(_templateDropdown.IsNull())
         {
             _templateDropdown = Object.Instantiate(optionsTransform.Find("Resolution/Dropdown").gameObject, _templateContainer.transform);
             _templateDropdown.name = "DropdownTemplate";
-
-            BloomLogger.Info("Created UI dropdown template.", LogPrefix);
         }
         
         if(_templateSlider.IsNull())
         {
             _templateSlider = Object.Instantiate(optionsTransform.Find("Music/MusicP_Slider").gameObject, _templateContainer.transform);
             _templateSlider.name = "SliderTemplate";
-
-            BloomLogger.Info("Created UI slider template.", LogPrefix);
         }
 
         _templateContainer.DestroyBindersAndLocalizers();
+        BloomLogger.Info("All UI template objects have been successfully created.", LogPrefix);
     }
 
     /// <summary>
@@ -371,17 +379,30 @@ public static class UIHelper
     public static CustomPopup CreatePopup(string panelId, string panelName)
     {
         // Create the panel and rename it
-        var templateObj = GlobalPanels.transform.Find("P_PopUpMessage02").gameObject;
-        var panelObj = Object.Instantiate(templateObj, GlobalPanels.transform);
-        
-        panelObj.name = panelName;
+        var panelObj = Object.Instantiate(_templatePopup, GlobalPanels.transform)!;
         panelObj.GetComponent<PanelView>().m_id = panelId;
+        panelObj.name = panelName;
         
         var popup = panelObj.AddComponent<CustomPopup>();
         popup.SetupDefaults();
         return popup;
     }
 
+    /// <summary>
+    /// Creates a new UI panel from a template. This will become publicly usable as part of the API in the future.
+    /// </summary>
+    /// <param name="panelId">The internal id of the new panel.</param>
+    /// <param name="panelName">The object name of the new panel and the default title.</param>
+    /// <returns>The GameObject of the newly created panel.</returns>
+    internal static GameObject CreatePanel(string panelId, string panelName)
+    {
+        var panelObj = Object.Instantiate(_templatePanel, GlobalPanels.transform)!;
+        panelObj.GetComponent<PanelView>().m_id = panelId;
+        panelObj.name = panelName;
+
+        return panelObj;
+    }
+    
     /// <summary>
     /// Creates a new <see cref="GameObject"/> with a <see cref="RectTransform"/> and returns it.
     /// Useful for quickly creating a UI container object.

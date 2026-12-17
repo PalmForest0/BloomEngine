@@ -4,7 +4,6 @@ using BloomEngine.Extensions;
 using BloomEngine.UI;
 using BloomEngine.Helpers;
 using Il2CppReloaded.Input;
-using Il2CppTekly.Localizations;
 using Il2CppTekly.PanelViews;
 using Il2CppTMPro;
 using UnityEngine;
@@ -26,11 +25,15 @@ internal sealed class ConfigPanel
     /// </summary>
     public GameObject GameObject { get; }
     
-    private readonly ModConfig config;
+    /// <summary>
+    /// Gets the current page index of this config panel.
+    /// </summary>
+    public int PageIndex { get; private set; }
     
     private const int InputsPerPage = 7;
     private readonly int pageCount;
-    private int pageIndex;
+
+    private readonly ModConfig config;
     
     private readonly RectTransform window;
     private readonly List<RectTransform> pages = [];
@@ -70,10 +73,6 @@ internal sealed class ConfigPanel
         }
         else BloomLogger.Error($"Cannot create config panel for {config.ModEntry.DisplayName} due to the MainMenuPanel being null.", ConfigService.LogPrefix);
 
-        // Destroy all localizer components
-        foreach (var localizer in panel.GetComponentsInChildren<TextLocalizer>(true))
-            Object.Destroy(localizer);
-
         BloomLogger.Info(
             $"Successfully created config panel for {config.ModEntry.DisplayName}" +
             $"with {config.FieldCount} fields across {pageCount} page{(pageCount > 1 ? "s" : "")}.");
@@ -81,9 +80,6 @@ internal sealed class ConfigPanel
 
     private RectTransform InitializePanel(PanelView panelView)
     {
-        panelView.m_id = $"modConfig_{config.ModEntry.Id}";
-        panelView.gameObject.name = $"P_ModConfig_{config.ModEntry.Id}";
-
         var windowRect = panelView.transform.Find("Canvas/Layout/Center/Window").GetComponent<RectTransform>();
 
         // Make panel size static if there are multiple pages
@@ -290,7 +286,7 @@ internal sealed class ConfigPanel
         pageBackButton.GetComponent<RectTransform>().sizeDelta = new Vector2(220, 200);
         var backButton = pageBackButton.GetComponent<Button>();
         backButton.onClick.RemoveAllListeners();
-        backButton.onClick.AddListener(() => SetPageIndex(pageIndex - 1));
+        backButton.onClick.AddListener(() => SetPageIndex(PageIndex - 1));
 
         // Create page count label
         pageCountLabel = Object.Instantiate(UIHelper.MainMenuPanel.transform.parent.FindChild("P_HelpPanel/Canvas/Layout/Center/PageCount").gameObject, pageControlsRect);
@@ -301,7 +297,7 @@ internal sealed class ConfigPanel
         pageNextButton.GetComponent<RectTransform>().sizeDelta = new Vector2(220, 200);
         var nextButton = pageNextButton.GetComponent<Button>();
         nextButton.onClick.RemoveAllListeners();
-        nextButton.onClick.AddListener(() => SetPageIndex(pageIndex + 1));
+        nextButton.onClick.AddListener(() => SetPageIndex(PageIndex + 1));
 
         SetPageIndex(0);
     }
@@ -310,7 +306,7 @@ internal sealed class ConfigPanel
     /// <summary>
     /// Displays the panel and populates its UI input objects with the currently stored values of the associated fields.
     /// </summary>
-    public void ShowPanel()
+    internal void ShowPanel()
     {
         config.RefreshInputAll();
 
@@ -322,37 +318,41 @@ internal sealed class ConfigPanel
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(pageControlsRect);
         }
+
+        config.IsPanelOpen = true;
     }
 
     /// <summary>
     /// Hides this panel.
     /// </summary>
-    public void HidePanel()
+    internal void HidePanel()
     {
         ConfigService.ConfigPopup.Hide();
         GameObject.SetActive(false);
+
+        config.IsPanelOpen = false;
     }
 
     /// <summary>
     /// Sets the current page index, updating the displayed page and related UI elements accordingly.
     /// </summary>
     /// <param name="index">The index of the page to display.</param>
-    private void SetPageIndex(int index)
+    internal void SetPageIndex(int index)
     {
         // Page controls exist if there are multiple pages
         if (pageCount == 1)
             return;
 
         // Clamp and update page index and label
-        pageIndex = Mathf.Clamp(index, 0, pageCount - 1);
-        pageCountLabel!.transform.FindChild("Count").GetComponent<TextMeshProUGUI>().text = $"{pageIndex + 1}/{pageCount}";
+        PageIndex = Mathf.Clamp(index, 0, pageCount - 1);
+        pageCountLabel!.transform.FindChild("Count").GetComponent<TextMeshProUGUI>().text = $"{PageIndex + 1}/{pageCount}";
 
-        // Active the correct page
+        // Activate the correct page
         for (int i = 0; i < pages.Count; i++)
             pages[i].gameObject.SetActive(i == index);
 
         // Update button interactability
-        pageBackButton!.GetComponent<Button>().interactable = pageIndex > 0;
-        pageNextButton!.GetComponent<Button>().interactable = pageIndex < pageCount - 1;
+        pageBackButton!.GetComponent<Button>().interactable = PageIndex > 0;
+        pageNextButton!.GetComponent<Button>().interactable = PageIndex < pageCount - 1;
     }
 }

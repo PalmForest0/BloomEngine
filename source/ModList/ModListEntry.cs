@@ -88,11 +88,9 @@ public sealed class ModListEntry(MelonMod mod)
     public ModListEntry AddConfigFields(params ConfigFieldBase[] fields)
     {
         Config ??= new ModConfig(this);
-        
-        foreach (var field in fields)
-            Config.AddConfigField(field);
-
+        Config.AddFields(fields);
         Config.WriteToFile(false);
+        
         return this;
     }
 
@@ -104,18 +102,18 @@ public sealed class ModListEntry(MelonMod mod)
     /// <returns>This mod entry with the config fields added.</returns>
     public ModListEntry AddConfigClass(Type configType)
     {
-        Config ??= new ModConfig(this);
-
+        var fields = new List<ConfigFieldBase>();
+        
         // Use reflection to find all public fields and properties containing config fields
         foreach (var field in configType.GetFields(BindingFlags.Static | BindingFlags.Public))
             if (field.GetValue(null) is ConfigFieldBase configField)
-                Config.AddConfigField(configField);
+                fields.Add(configField);
 
         foreach (var property in configType.GetProperties(BindingFlags.Static | BindingFlags.Public))
             if (property.GetValue(null) is ConfigFieldBase configField)
-                Config.AddConfigField(configField);
+                fields.Add(configField);
         
-        Config.WriteToFile(false);
+        AddConfigFields(fields.ToArray());
         return this;
     }
 
