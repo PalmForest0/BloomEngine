@@ -59,3 +59,7 @@ nunit-*.xml
 
 # User-specific
 Local.props
+
+# DocFx
+docs/_site/
+docs/api/
